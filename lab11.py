@@ -9,6 +9,7 @@ import numpy as np
 from model import SIZES, Study
 from verification import verify
 from output import export
+from analysis_tools import depth_study, stable_pair
 
 
 def main():
@@ -35,10 +36,13 @@ def main():
         export(out/'custom',study,study.calc(0))
         return
     study = Study(c)
+    depth_study(c, out)
     trials,single,best,stable = study.search()
     np.savetxt(out/'catalog.csv',[[*c.sizes[r.ids[0]],r.mass,min(r.n),min(r.euler)] for r in trials],
                delimiter=';',header='D_mm;t_mm;mass_kg;n_y;n_Euler',comments='',fmt='%.9g')
-    for name,r in [('single',single),('pair',best),('euler',stable)]:
+    pair2 = stable_pair(study, stable) if stable is not None else None
+    for name,r in [('single',single),('pair',best),('euler',stable),
+                   ('euler_pair',pair2)]:
         if r is not None:
             export(out/name,study,r)
         else:

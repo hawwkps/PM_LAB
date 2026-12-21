@@ -1,4 +1,5 @@
 import json
+from vtk_export import write_vtk
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -19,6 +20,9 @@ def export(folder,study,r):
          np.c_[1+np.arange(len(m.xy)),m.xy,r.u*1000,mag,r.R])
     save('bars.csv','id;i;j;L_m;D_mm;t_mm;N_kN;sigma_MPa;n_y;n_Euler',
          np.c_[1+np.arange(len(m.L)),m.bars+1,m.L,sizes,r.N/1000,r.stress/1e6,r.n,r.euler])
+    write_vtk(folder/'mesh.vtk', m, r, sizes)
+    np.savetxt(folder/'K.csv', r.K, delimiter=';')
+    np.savetxt(folder/'F.csv', r.F, delimiter=';')
     info = dict(mass_kg=r.mass,cost_rub=r.cost,n_y=min(r.n),n_Euler=min(r.euler),
                 max_mm=max(mag),node=int(mag.argmax()+1),bar=int(r.n.argmin()+1),
                 residual_N=r.residual)
