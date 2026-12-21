@@ -1,6 +1,5 @@
 from types import SimpleNamespace
 import numpy as np
-from solver import cholesky
 
 
 def local(EA, length):
@@ -32,7 +31,7 @@ class Truss:
         np.add.at(F,self.idx[:,1::2],-weight[:,None]/2)
         U = np.zeros_like(F)
         f = self.free
-        U[f] = cholesky(K[np.ix_(f,f)],F[f])
+        U[f] = np.linalg.solve(K[np.ix_(f,f)],F[f])
         R = K@U-F
         strain = np.sum((self.T[:,1]-self.T[:,0])*U[self.idx],axis=1)/self.L
         return SimpleNamespace(u=U.reshape(-1,2), stress=E*strain, N=E*A*strain,

@@ -37,7 +37,6 @@ class Study:
         if np.any((t<=0)|(D<=2*t)):
             raise ValueError("Требуется D > 2t > 0")
         self.A = np.pi*t*(D-t)
-        self.I = np.pi*(D**4-(D-2*t)**4)/64
         self.price = np.select([D<.1,D<.16,D<.28],[98,92,89],94)
 
     def calc(self, ids):
@@ -50,16 +49,12 @@ class Study:
         r.n = np.full(len(ids),np.inf)
         loaded = abs(r.N) > 1e-6
         r.n[loaded] = c.yield_pa/abs(r.stress[loaded])
-        r.euler = np.full(len(ids),np.inf)
-        neg = r.N < -1e-6
-        r.euler[neg] = (np.pi**2*c.E*self.I[ids[neg]]/m.L[neg]**2)/(-r.N[neg])
         return r
 
     def search(self):
         order = np.argsort(self.A)
         trials = [self.calc(i) for i in order]
         single = next(r for r in trials if min(r.n)>1.5)
-        stable = next((r for r in trials if min(r.n)>1.5 and min(r.euler)>1.5),None)
         # Перебор порогов по усилиям базового решения с сохранением симметрии.
         force = np.round(abs(single.N),4)
         best = None
@@ -74,4 +69,4 @@ class Study:
                     r = self.calc(np.where(high,large,small))
                     if min(r.n)>1.5:
                         best = r
-        return trials,single,best,stable
+        return trials,single,best

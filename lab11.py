@@ -8,9 +8,8 @@ from types import SimpleNamespace
 import numpy as np
 from model import SIZES, Study
 from verification import verify
-from output import export, plot_depth
+from output import export
 from schemes import draw_all
-from analysis_tools import depth_study, stable_pair
 
 
 def main():
@@ -38,18 +37,15 @@ def main():
         draw_all(study,c.sizes,out/'schemes')
         return
     study = Study(c)
-    plot_depth(depth_study(c, out),out/'depth.png',c.depth)
-    trials,single,best,stable = study.search()
-    np.savetxt(out/'catalog.csv',[[*c.sizes[r.ids[0]],r.mass,min(r.n),min(r.euler)] for r in trials],
-               delimiter=';',header='D_mm;t_mm;mass_kg;n_y;n_Euler',comments='',fmt='%.9g')
-    pair2 = stable_pair(study)
-    for name,r in [('single',single),('pair',best),('euler',stable),
-                   ('euler_pair',pair2)]:
+    trials,single,best = study.search()
+    np.savetxt(out/'catalog.csv',[[*c.sizes[r.ids[0]],r.mass,min(r.n)] for r in trials],
+               delimiter=';',header='D_mm;t_mm;mass_kg;n_y',comments='',fmt='%.9g')
+    for name,r in [('single',single),('pair',best)]:
         if r is not None:
             export(out/name,study,r)
         else:
             print(name,'нет подходящего решения')
-    used = {i for r in (single,best,stable,pair2) if r is not None for i in r.ids}
+    used = {i for r in (single,best) if r is not None for i in r.ids}
     draw_all(study,[c.sizes[i] for i in sorted(used)],out/'schemes')
 
 

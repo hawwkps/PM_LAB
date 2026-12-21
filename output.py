@@ -129,33 +129,6 @@ def plot_size(study, sizes, path):
     save(fig, path)
 
 
-def plot_depth(rows, path, chosen):
-    """Масса и прогиб в зависимости от высоты у края."""
-    fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 2.9))
-    h = rows[:, 0]
-    for ax, columns, label in (
-            (axes[0], ((3, '1'), (9, '2'), (14, '3')), 'm, т'),
-            (axes[1], ((6, '1'), (15, '3')), '|v|, мм')):
-        for col, name in columns:
-            y = rows[:, col]/(1000 if ax is axes[0] else 1)
-            style = {'1': 'o-', '2': 's--', '3': '^-'}[name]
-            color = {'1': BAR, '2': '#7f7f7f', '3': FORCE}[name]
-            ax.plot(h, y, style, color=color, ms=3, lw=1.3)
-            ax.text(h[-1]+.3, y[-1], name, color=color, va='center')
-        ax.set_ylim(0)
-        ax.set_xlim(h[0]-.5, h[-1]+1.4)
-        ax.axvline(chosen, color='black', lw=.7, ls=':')
-        ax.grid(lw=.4, alpha=.5)
-        for side in ('top', 'right'):
-            ax.spines[side].set_visible(False)
-        ax.plot(1, 0, '>k', ms=4, transform=ax.transAxes, clip_on=False)
-        ax.plot(0, 1, '^k', ms=4, transform=ax.transAxes, clip_on=False)
-        ax.set_xlabel('h, м', loc='right')
-        ax.set_ylabel(label, loc='top', rotation=0, labelpad=-8)
-    fig.tight_layout(w_pad=2)
-    save(fig, path)
-
-
 def export(folder, study, r):
     folder.mkdir(exist_ok=True)
     m, c = study.mesh, study.c
@@ -168,14 +141,14 @@ def export(folder, study, r):
     sizes = np.array(c.sizes)[r.ids]
     table('nodes.csv', 'id;x_m;y_m;ux_mm;uy_mm;total_mm;Rx_N;Ry_N',
           np.c_[1+np.arange(len(m.xy)), m.xy, r.u*1000, mag, r.R])
-    table('bars.csv', 'id;i;j;L_m;D_mm;t_mm;N_kN;sigma_MPa;n_y;n_Euler',
+    table('bars.csv', 'id;i;j;L_m;D_mm;t_mm;N_kN;sigma_MPa;n_y',
           np.c_[1+np.arange(len(m.L)), m.bars+1, m.L, sizes, r.N/1000,
-                r.stress/1e6, r.n, r.euler])
+                r.stress/1e6, r.n])
     write_vtk(folder/'mesh.vtk', m, r, sizes)
     np.savetxt(folder/'K.csv', r.K, delimiter=';')
     np.savetxt(folder/'F.csv', r.F, delimiter=';')
     info = dict(mass_kg=r.mass, cost_rub=r.cost, n_y=min(r.n),
-                n_Euler=min(r.euler), max_mm=max(mag),
+                max_mm=max(mag),
                 node=int(mag.argmax()+1), bar=int(r.n.argmin()+1),
                 residual_N=r.residual)
     info = {k: v if isinstance(v, int) else float(v) for k, v in info.items()}
