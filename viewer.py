@@ -39,8 +39,11 @@ def show(folder):
             ax.add_collection(LineCollection(moved[links], colors='black'))
             obj = ax.scatter(*moved.T, c=data, s=60, zorder=3)
         else:
-            obj = LineCollection(moved[links], array=data, cmap='viridis',
-                                 linewidths=3)
+            signed = key.startswith(('Напряжение', 'Усилие'))
+            obj = LineCollection(moved[links], array=data, linewidths=3,
+                                 cmap='coolwarm' if signed else 'viridis')
+            if signed:
+                obj.set_clim(-abs(data).max(), abs(data).max())
             ax.add_collection(obj)
         fig.colorbar(obj, cax=legend)
         ax.autoscale()
