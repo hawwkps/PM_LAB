@@ -68,5 +68,6 @@ class Study:
                         break
                     r = self.calc(np.where(high,large,small))
                     if min(r.n)>1.5:
+                        r.threshold_N = threshold
                         best = r
         return trials,single,best

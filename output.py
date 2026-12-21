@@ -8,7 +8,6 @@ from matplotlib.collections import LineCollection
 from matplotlib.colors import Normalize, LogNorm
 from matplotlib.ticker import FuncFormatter
 from schemes import BAR, FORCE, WIDTH, arrow, ru, save, support
-from vtk_export import write_vtk
 
 COMMA = FuncFormatter(lambda v, _: f'{v:g}'.replace('.', ',')
                       .replace('-', '−'))
@@ -144,17 +143,25 @@ def export(folder, study, r):
     table('bars.csv', 'id;i;j;L_m;D_mm;t_mm;N_kN;sigma_MPa;n_y',
           np.c_[1+np.arange(len(m.L)), m.bars+1, m.L, sizes, r.N/1000,
                 r.stress/1e6, r.n])
-    write_vtk(folder/'mesh.vtk', m, r, sizes)
     np.savetxt(folder/'K.csv', r.K, delimiter=';')
     np.savetxt(folder/'F.csv', r.F, delimiter=';')
-    info = dict(mass_kg=r.mass, cost_rub=r.cost, n_y=min(r.n),
+    info = dict(mass_kg=r.mass, weight_kN=r.mass*c.g/1000,
+                cost_rub=r.cost, n_y=min(r.n),
                 max_mm=max(mag),
                 node=int(mag.argmax()+1), bar=int(r.n.argmin()+1),
                 residual_N=r.residual)
+    if hasattr(r, 'threshold_N'):
+        info['threshold_kN'] = r.threshold_N/1000
     info = {k: v if isinstance(v, int) else float(v) for k, v in info.items()}
     (folder/'summary.json').write_text(json.dumps(info, indent=2),
                                        encoding='utf8')
-    print(folder, info, np.unique(sizes, axis=0).tolist())
+    pipes, counts = np.unique(sizes, axis=0, return_counts=True)
+    print(folder.name)
+    for (d, t), count in zip(pipes, counts):
+        print(f'  {d:g} x {t:g} мм: {count} шт.')
+    print(f'  Масса {r.mass:.2f} кг, вес {info["weight_kN"]:.3f} кН')
+    print(f'  Стоимость {r.cost:.0f} руб., мин. запас {min(r.n):.4f}')
+    print(f'  Макс. перемещение {max(mag):.2f} мм')
     np.testing.assert_allclose(r.R.sum(axis=0), [0, (r.mass+c.mass)*c.g],
                                atol=1e-5)
     assert r.residual < 1e-5

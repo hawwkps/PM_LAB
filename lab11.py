@@ -45,6 +45,9 @@ def main():
             export(out/name,study,r)
         else:
             print(name,'нет подходящего решения')
+    if best is not None:
+        print(f'Снижение массы: {100*(1-best.mass/single.mass):.2f}%')
+        print(f'Экономия: {100*(1-best.cost/single.cost):.2f}%')
     used = {i for r in (single,best) if r is not None for i in r.ids}
     draw_all(study,[c.sizes[i] for i in sorted(used)],out/'schemes')
 
