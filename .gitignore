@@ -1,0 +1,7 @@
+results/
+Report_11.*
+__pycache__/
+.venv/
+test_run/
+custom_run/
+study/
