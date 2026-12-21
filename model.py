@@ -46,7 +46,10 @@ class Study:
         mass = self.A[ids]*m.L*c.rho
         r = m.solve(c.E,self.A[ids],mass*c.g)
         r.ids,r.mass,r.cost = ids,mass.sum(),mass@self.price[ids]
-        r.n = c.yield_pa/np.maximum(abs(r.stress),1e-20)
+        # В ненагруженных стержнях запас не ограничен.
+        r.n = np.full(len(ids),np.inf)
+        loaded = abs(r.N) > 1e-6
+        r.n[loaded] = c.yield_pa/abs(r.stress[loaded])
         r.euler = np.full(len(ids),np.inf)
         neg = r.N < -1e-6
         r.euler[neg] = (np.pi**2*c.E*self.I[ids[neg]]/m.L[neg]**2)/(-r.N[neg])

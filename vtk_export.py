@@ -21,7 +21,9 @@ def write_vtk(path, mesh, result, sizes):
         np.savetxt(f, np.c_[result.u, np.zeros(n)])
         line(f'CELL_DATA {m}')
         for name, data in [('stress_MPa', result.stress/1e6),
-                           ('force_N', result.N), ('yield_factor', result.n),
+                           ('force_N', result.N),
+                           # ParaView не читает inf, запас ограничен 1000.
+                           ('yield_factor', np.minimum(result.n, 1000)),
                            ('D_mm', sizes[:, 0]), ('t_mm', sizes[:, 1])]:
             line(f'SCALARS {name} double 1')
             line('LOOKUP_TABLE default')
