@@ -22,10 +22,10 @@ def show(folder):
         'Перемещение, мм': nodes[:, 5],
     }
     fig, ax = plt.subplots(figsize=(12, 6))
-    fig.subplots_adjust(left=.08, right=.78, bottom=.22)
+    fig.subplots_adjust(left=.07, right=.67, bottom=.22)
     scale = Slider(fig.add_axes([.18, .07, .5, .035]), 'Масштаб', 0, 100, valinit=20)
-    buttons = RadioButtons(fig.add_axes([.78, .35, .21, .3]), list(fields))
-    legend = fig.add_axes([.71, .25, .015, .6])
+    buttons = RadioButtons(fig.add_axes([.77, .4, .21, .3]), list(fields))
+    legend = fig.add_axes([.69, .3, .015, .5])
 
     def redraw(_):
         ax.clear()
